@@ -1,0 +1,40 @@
+feature,mean_abs_shap,group,direction_rho,rank,scale,n_explained
+code_module,0.5597801867240824,standard,,1,log-odds,2000
+clicks_week_1,0.4039924275005184,standard,1.0,2,log-odds,2000
+clicks_week_4,0.31390772399236894,standard,-1.0,3,log-odds,2000
+weekly_click_slope,0.3092605337802497,standard,0.9999999999999998,4,log-odds,2000
+clicks_per_observed_day,0.2804264747179546,standard,-1.0,5,log-odds,2000
+unique_resources,0.2066217592348845,standard,-1.0,6,log-odds,2000
+clicks_week_2,0.12953411474179422,standard,1.0,7,log-odds,2000
+clicks_subpage,0.10594299560154789,standard,1.0,8,log-odds,2000
+weekly_click_cv,0.1040375150940872,standard,1.0,9,log-odds,2000
+days_since_last_activity,0.10037279294014488,standard,1.0,10,log-odds,2000
+active_day_fraction,0.09129644596897901,standard,-0.9999999999999998,11,log-odds,2000
+clicks_week_3,0.08557560514747209,standard,-1.0,12,log-odds,2000
+pre_course_clicks,0.07263271876335078,standard,-1.0,13,log-odds,2000
+clicks_forumng,0.06967303582891769,standard,1.0,14,log-odds,2000
+total_clicks,0.06271053638174318,standard,0.9999999999999998,15,log-odds,2000
+resource_hhi,0.06253924488348811,friction,1.0,16,log-odds,2000
+active_days,0.05864422787382235,standard,-1.0,17,log-odds,2000
+burst_day_proportion (missing flag),0.056887691679067744,friction (missing flag),,18,log-odds,2000
+clicks_resource,0.05517151608362003,standard,1.0,19,log-odds,2000
+resource_hhi_normalized (missing flag),0.04584108128658143,friction (missing flag),,20,log-odds,2000
+clicks_oucontent,0.04528392198481849,standard,1.0,21,log-odds,2000
+clicks_ouwiki,0.045243967600515946,standard,-1.0,22,log-odds,2000
+pre_course_active_days,0.04317831796405448,standard,1.0,23,log-odds,2000
+resource_return_proportion_core (missing flag),0.03874376369094422,friction (missing flag),,24,log-odds,2000
+has_any_activity,0.02601434222513351,standard,-0.9999999999999999,25,log-odds,2000
+resource_return_proportion (missing flag),0.026014342225131982,friction (missing flag),,26,log-odds,2000
+resource_hhi (missing flag),0.026014342225131982,friction (missing flag),,27,log-odds,2000
+max_inactivity_gap,0.024941851335286834,standard,-1.0,28,log-odds,2000
+clicks_url,0.024733061721785948,standard,1.0,29,log-odds,2000
+resource_return_proportion_core,0.02045428840920143,friction,1.0,30,log-odds,2000
+resource_hhi_normalized,0.018444323808199468,friction,-1.0,31,log-odds,2000
+resource_return_proportion,0.011588873548277246,friction,1.0,32,log-odds,2000
+clicks_quiz,0.0055919836957050734,standard,-1.0,33,log-odds,2000
+clicks_other,0.004819994365481429,standard,1.0,34,log-odds,2000
+clicks_homepage,0.0042629878179248695,standard,0.9999999999999998,35,log-odds,2000
+weekly_click_cv (missing flag),0.004190841921601654,standard (missing flag),,36,log-odds,2000
+weekly_click_slope (missing flag),0.002593553840547399,standard (missing flag),,37,log-odds,2000
+burst_day_proportion,0.001866158104094354,friction,-1.0,38,log-odds,2000
+late_registration_days,0.0016735634175575242,standard,-0.9999999999999998,39,log-odds,2000
