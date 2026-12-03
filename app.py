@@ -113,6 +113,18 @@ def heat(df, cols, reverse=()):
     return sty
 
 
+def table(obj, hide_index=True, **kw):
+    """st.dataframe with 4-decimal formatting (Streamlit ignores Styler number formats)."""
+    df = obj.data if hasattr(obj, "data") else obj
+    cfg = {}
+    for c in df.columns:
+        if pd.api.types.is_float_dtype(df[c]):
+            cfg[c] = st.column_config.NumberColumn(format="%.2f" if c == "Threshold" else "%.4f")
+        elif pd.api.types.is_integer_dtype(df[c]) and c not in ("Student ID",):
+            cfg[c] = st.column_config.NumberColumn(format="localized")
+    return st.dataframe(obj, hide_index=hide_index, column_config=cfg, **kw)
+
+
 def recall_at_k(y_true, score, frac):
     k = int(round(frac * len(score)))
     top = np.argsort(-score, kind="mergesort")[:k]
@@ -151,7 +163,7 @@ if page == "Overview":
     b.markdown("**Friction-inspired (5)**  \nHow activity is structured: returning to resources, "
                "concentration on a few resources, burst days.")
     c.markdown("**Combined (32)**  \nBoth groups together.")
-    st.dataframe(FRICTION_TABLE, hide_index=True)
+    table(FRICTION_TABLE)
 
     st.subheader("Evaluation design")
     st.markdown(
@@ -165,7 +177,7 @@ if page == "Overview":
 elif page == "Test results":
     st.title("Test performance on 2014J (day 28)")
     tbl = results_table(summ, extra_cols=[("threshold_frozen", "Threshold")])
-    st.dataframe(heat(tbl, ["AP", "ROC-AUC", "Brier ↓", "Recall@20%"], reverse=["Brier ↓"])
+    table(heat(tbl, ["AP", "ROC-AUC", "Brier ↓", "Recall@20%"], reverse=["Brier ↓"])
                  .format({"Threshold": "{:.2f}"}))
     st.caption("Darker = better (for Brier, lower is better). Recall@20% = share of withdrawals found "
                "among the 20% of enrolments with the highest predicted risk.")
@@ -192,7 +204,7 @@ elif page == "Test results":
                                                "frozen_tn", "frozen_precision", "frozen_recall", "frozen_f1"]].copy()
         cm.insert(0, "Model", cm.pop("tag").map(tag_label))
         cm.columns = ["Model", "Threshold", "TP", "FP", "FN", "TN", "Precision", "Recall", "F1"]
-        st.dataframe(heat(cm, ["Precision", "Recall", "F1"]).format({"Threshold": "{:.2f}"}),
+        table(heat(cm, ["Precision", "Recall", "F1"]).format({"Threshold": "{:.2f}"}),
                      use_container_width=True)
 
     with st.expander("Results by course module (computed from the test predictions)"):
@@ -205,7 +217,7 @@ elif page == "Test results":
                          average_precision_score(yy, g[tag]) if 0 < yy.sum() < len(yy) else np.nan,
                          roc_auc_score(yy, g[tag]) if 0 < yy.sum() < len(yy) else np.nan])
         md = pd.DataFrame(rows, columns=["Module", "Enrolments", "Withdrawn", "Withdrawal rate", "AP", "ROC-AUC"])
-        st.dataframe(heat(md, ["Withdrawal rate", "AP", "ROC-AUC"]))
+        table(heat(md, ["Withdrawal rate", "AP", "ROC-AUC"]))
         st.caption("AP depends strongly on each module's withdrawal rate, so compare AP with that rate.")
 
 elif page == "Curves & thresholds":
@@ -253,8 +265,8 @@ elif page == "Curves & thresholds":
     c2.metric("Precision", "—" if np.isnan(prec) else f"{prec:.4f}")
     c3.metric("Recall", f"{rec:.4f}")
     c4.metric("F1", f"{f1:.4f}")
-    st.dataframe(pd.DataFrame({"Predicted withdrawn": [tp, fp], "Predicted not withdrawn": [fn, tn]},
-                              index=["Actually withdrawn", "Actually not withdrawn"]))
+    table(pd.DataFrame({"Predicted withdrawn": [tp, fp], "Predicted not withdrawn": [fn, tn]},
+                              index=["Actually withdrawn", "Actually not withdrawn"]), hide_index=False)
     st.caption(f"The threshold fixed during development for this model was {THRESH[t]:.2f} "
                "(chosen to maximise F1 in cross-validation).")
 
@@ -288,7 +300,7 @@ elif page == "Combined vs Standard":
     show["metric"] = show["metric"].map({"average_precision": "AP", "roc_auc": "ROC-AUC"})
     show.columns = ["Comparison", "Model", "Metric", "First", "Second", "Difference", "95% low", "95% high",
                     "Share of resamples > 0"]
-    st.dataframe(show.style.format({c: "{:.4f}" for c in show.columns[3:]}).hide(axis="index"),
+    table(show.style.format({c: "{:.4f}" for c in show.columns[3:]}).hide(axis="index"),
                  use_container_width=True)
     st.caption("Both Standard and Friction features beat the baseline for every model. Combined vs Standard "
                "differences are small: XGBoost AP improves (+0.0077, interval above zero), logistic regression "
@@ -318,7 +330,7 @@ elif page == "Early cutoffs":
         dm = g[g.model == "dummy"].iloc[0]
         n = int(dm.t05_tp + dm.t05_fp + dm.t05_fn + dm.t05_tn)
         rows.append({"Cutoff": f"Day {d}", "Enrolments": n, "Withdrawal rate": (dm.t05_tp + dm.t05_fn) / n})
-    st.dataframe(pd.DataFrame(rows).style.format({"Withdrawal rate": "{:.4f}", "Enrolments": "{:,}"})
+    table(pd.DataFrame(rows).style.format({"Withdrawal rate": "{:.4f}", "Enrolments": "{:,}"})
                  .hide(axis="index"))
     wide = oof.pivot_table(index=["model", "feature_set"], columns="cutoff", values=metric).reset_index()
     wide.insert(0, "Model", wide.pop("model").map(lambda m: "Dummy baseline" if m == "dummy" else MODELS[m]))
@@ -326,7 +338,7 @@ elif page == "Early cutoffs":
     wide.columns = ["Model", "Feature set"] + [f"Day {d}" for d in days]
     order = {"Dummy baseline": 0, **{v: i + 1 for i, v in enumerate(MODELS.values())}}
     wide = wide.sort_values(["Model", "Feature set"], key=lambda c: c.map(order) if c.name == "Model" else c)
-    st.dataframe(heat(wide, [f"Day {d}" for d in days], reverse=[f"Day {d}" for d in days] if metric == "brier" else ()),
+    table(heat(wide, [f"Day {d}" for d in days], reverse=[f"Day {d}" for d in days] if metric == "brier" else ()),
                  use_container_width=True)
     st.caption("AP falls at later cutoffs mainly because fewer withdrawals remain (lower withdrawal rate); "
                "ROC-AUC stays similar across cutoffs.")
@@ -386,7 +398,7 @@ elif page == "Risk list":
     out = pd.DataFrame({"Student ID": sub.id_student, "Module": sub.code_module,
                         "Predicted risk": sub[t], "At risk (fixed threshold)": np.where(sub[t] >= THRESH[t], "Yes", "No"),
                         "Actual outcome": np.where(sub.label == 1, "Withdrawn", "Not withdrawn")})
-    st.dataframe(out.style.format({"Predicted risk": "{:.4f}"}).background_gradient(cmap="Reds", subset=["Predicted risk"])
+    table(out.style.format({"Predicted risk": "{:.4f}"}).background_gradient(cmap="Reds", subset=["Predicted risk"])
                  .hide(axis="index"), height=420)
     if len(sub):
         st.caption(f"{int(sub.label.sum())} of these {len(sub)} enrolments actually withdrew "
